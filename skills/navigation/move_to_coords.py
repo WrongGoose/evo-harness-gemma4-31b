@@ -1,57 +1,47 @@
 """move_to_coords
 
-Moves the player to the specified (x, y) coordinates with movement verification and basic obstacle recovery.
+Moves the player to specified (x, y) coordinates using BFS pathfinding to avoid obstacles based on map data.
 
-effectiveness: low
+effectiveness: high
 """
+import collections
+
 target_x, target_y = args.get('x'), args.get('y')
-max_moves = 60
-moves_made = 0
-last_pos = None
-stuck_count = 0
+state = tools['get_game_state']()
+pos = state.get('player_position', {})
+start_x, start_y = pos.get('x', 0), pos.get('y', 0)
 
-for _ in range(max_moves):
-    state = tools['get_game_state']()
-    pos = state.get('player_position', {})
-    px, py = pos.get('x', 0), pos.get('y', 0)
+if start_x == target_x and start_y == target_y:
+    result = {'arrived': True, 'moves': 0}
+else:
+    map_data = tools['get_map_data']()
+    grid = map_data.get('grid', [])
+    rows = len(grid)
+    cols = len(grid[0]) if rows > 0 else 0
 
-    if px == target_x and py == target_y:
-        break
+    queue = collections.deque([(start_x, start_y, [])])
+    visited = {(start_x, start_y)}
+    path = None
 
-    if last_pos == (px, py):
-        stuck_count += 1
-        if stuck_count >= 3:
-            # Recovery: try moving in a perpendicular direction to bypass obstacles
-            if px != target_x:
-                btn = 'UP' if py < target_y else 'DOWN'
-            else:
-                btn = 'LEFT' if px > target_x else 'RIGHT'
-            stuck_count = 0
-        else:
-            # Try the primary intended direction again
-            if px < target_x: btn = 'RIGHT'
-            elif px > target_x: btn = 'LEFT'
-            elif py < target_y: btn = 'DOWN'
-            elif py > target_y: btn = 'UP'
-            else: btn = 'UP'
-    else:
-        stuck_count = 0
-
-    last_pos = (px, py)
-
-    if stuck_count == 0:
-        if px < target_x:
-            btn = 'RIGHT'
-        elif px > target_x:
-            btn = 'LEFT'
-        elif py < target_y:
-            btn = 'DOWN'
-        elif py > target_y:
-            btn = 'UP'
-        else:
+    while queue:
+        cx, cy, curr_path = queue.popleft()
+        if cx == target_x and cy == target_y:
+            path = curr_path
             break
 
-    tools['press_buttons'](buttons=[btn], reasoning=f'Step {moves_made}: moving to ({target_x},{target_y})')
-    moves_made += 1
+        for dx, dy, btn in [(0, -1, 'UP'), (0, 1, 'DOWN'), (-1, 0, 'LEFT'), (1, 0, 'RIGHT')]:
+            nx, ny = cx + dx, cy + dy
+            if 0 <= nx < cols and 0 <= ny < rows:
+                # Check if the tile is walkable (not a wall '#')
+                if grid[ny][nx] != '#' and (nx, ny) not in visited:
+                    visited.add((nx, ny))
+                    queue.append((nx, ny, curr_path + [btn]))
 
-result = {'arrived': (px == target_x and py == target_y), 'moves': moves_made}
+    if path:
+        moves_made = 0
+        for btn in path:
+            tools['press_buttons'](buttons=[btn], reasoning=f'Pathfinding step {moves_made+1}/{len(path)} to ({target_x}, {target_y})')
+            moves_made += 1
+        result = {'arrived': True, 'moves': moves_made}
+    else:
+        result = {'arrived': False, 'moves': 0, 'error': 'No walkable path found'}
