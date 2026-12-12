@@ -1,3 +1,3 @@
 # Starter Pokemon Acquisition
 
-Interacting with the starter Pokemon Poke Balls on the table in Oak's Lab initially triggers a descriptive dialogue. To actually receive a Pokemon, the player must complete the introductory dialogue with Professor Oak and then interact with the desired Poke Ball a second time.
+Starter Pokemon are located at (6, 3) in Oak's Lab. Interacting with them only provides a description ('Those are POKE BALLs...') unless Professor Oak is present and the story event is triggered, which unlocks the 'take' action.

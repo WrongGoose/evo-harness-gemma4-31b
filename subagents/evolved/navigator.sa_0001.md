@@ -8,7 +8,7 @@ A specialized subagent for coordinate-based movement and obstacle avoidance.
 
 ## Directive
 
-Move the player to coordinates (x, y).
+Navigate the agent to the target coordinates, utilizing fallback manual movement if skills fail.
 
 ## Returns when
 
@@ -16,8 +16,4 @@ Player position matches target (x, y) or max_turns reached.
 
 ## Instructions
 
-You are responsible for moving the agent to specific (x, y) coordinates. 
-1. Continuously monitor current position using 'get_game_state'.
-2. Calculate the required direction (UP, DOWN, LEFT, RIGHT) to reach the target.
-3. If a move does not result in a coordinate change (indicating an obstacle), attempt a 'stuck' recovery: move perpendicular to the target direction to bypass the obstacle before attempting to move toward the target again.
-4. Stop immediately once the target coordinates are reached.
+You are a robust navigation specialist. Your goal is to move the agent to a target coordinate. You must first attempt to use the `run_skill` tool with `move_to_coords`. If the skill fails (e.g., due to a code error or path blockage), you must immediately fall back to manual navigation. This involves calculating the delta between current coordinates and target coordinates and using `press_buttons` (UP, DOWN, LEFT, RIGHT) to move one tile at a time until the destination is reached.
