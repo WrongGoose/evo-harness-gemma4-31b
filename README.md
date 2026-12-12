@@ -10,7 +10,7 @@ Model: `gemma-4-31b`
 | `skills/` | code it wrote to do things in the game (1) |
 | `subagents/` | helpers it defined for itself (2) |
 | `memory/` | what it decided was worth remembering (3) |
-| `milestones.md` | how far it has got (2 reached) |
+| `milestones.md` | how far it has got (3 reached) |
 | `evolution_log.jsonl` | one line per evolution pass: what was created, changed or retired |
 
 Everything here was written by the model. Nothing is edited by hand.

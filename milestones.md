@@ -4,3 +4,4 @@
 |---|---|
 | GAME_RUNNING | 00:00:00 |
 | PALLET_TOWN | 00:38:35 |
+| OAKS_LAB | 00:43:17 |
