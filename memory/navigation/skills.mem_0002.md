@@ -1,3 +1,3 @@
 # move_to_coords Limitations
 
-The move_to_coords skill performs simple axis-aligned movement and lacks obstacle avoidance. If the direct path to target coordinates is blocked by a wall or NPC, the skill will fail to reach the destination.
+move_to_coords is currently unstable; specifically, it may throw a TypeError ('<' not supported between instances of 'str' and 'int'). Avoid using for critical navigation until fixed.
