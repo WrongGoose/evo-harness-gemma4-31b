@@ -8,9 +8,9 @@ Model: `gemma-4-31b`
 |---|---|
 | `policy.md` | the policy the player is following now, as it last rewrote it |
 | `skills/` | code it wrote to do things in the game (4) |
-| `subagents/` | helpers it defined for itself (6) |
+| `subagents/` | helpers it defined for itself (1) |
 | `memory/` | what it decided was worth remembering (10) |
-| `milestones.md` | how far it has got (4 reached) |
+| `milestones.md` | how far it has got (5 reached) |
 | `evolution_log.jsonl` | one line per evolution pass: what was created, changed or retired |
 
 Everything here was written by the model. Nothing is edited by hand.
