@@ -1,47 +1,43 @@
 """move_to_coords
 
-Moves the player to specified (x, y) coordinates using BFS pathfinding to avoid obstacles based on map data.
+Moves the player to the specified (x, y) coordinates using BFS for obstacle avoidance and shortest-path navigation.
 
 effectiveness: high
 """
 import collections
-
-target_x, target_y = args.get('x'), args.get('y')
 state = tools['get_game_state']()
-pos = state.get('player_position', {})
-start_x, start_y = pos.get('x', 0), pos.get('y', 0)
+start = tuple(state['player_position'])
+target = (args['x'], args['y'])
+map_data = tools['get_map_data']()
+grid = map_data['grid']
 
-if start_x == target_x and start_y == target_y:
-    result = {'arrived': True, 'moves': 0}
+def is_walkable(x, y):
+    if 0 <= y < len(grid) and 0 <= x < len(grid[0]):
+        cell = grid[y][x]
+        if cell == '#': return False
+        for obj in map_data.get('objects', []):
+            if obj.get('position') == [x, y]: return False
+        return True
+    return False
+
+queue = collections.deque([(start, [])])
+visited = {start}
+found_path = None
+
+while queue:
+    (cx, cy), path = queue.popleft()
+    if (cx, cy) == target:
+        found_path = path
+        break
+    for dx, dy, btn in [(0, -1, 'UP'), (0, 1, 'DOWN'), (-1, 0, 'LEFT'), (1, 0, 'RIGHT')]:
+        nx, ny = cx + dx, cy + dy
+        if is_walkable(nx, ny) and (nx, ny) not in visited:
+            visited.add((nx, ny))
+            queue.append(((nx, ny), path + [btn]))
+
+if found_path:
+    for btn in found_path:
+        tools['press_buttons'](buttons=[btn], reasoning=f'Executing BFS path step to {target}')
+    result = {'arrived': True, 'moves': len(found_path)}
 else:
-    map_data = tools['get_map_data']()
-    grid = map_data.get('grid', [])
-    rows = len(grid)
-    cols = len(grid[0]) if rows > 0 else 0
-
-    queue = collections.deque([(start_x, start_y, [])])
-    visited = {(start_x, start_y)}
-    path = None
-
-    while queue:
-        cx, cy, curr_path = queue.popleft()
-        if cx == target_x and cy == target_y:
-            path = curr_path
-            break
-
-        for dx, dy, btn in [(0, -1, 'UP'), (0, 1, 'DOWN'), (-1, 0, 'LEFT'), (1, 0, 'RIGHT')]:
-            nx, ny = cx + dx, cy + dy
-            if 0 <= nx < cols and 0 <= ny < rows:
-                # Check if the tile is walkable (not a wall '#')
-                if grid[ny][nx] != '#' and (nx, ny) not in visited:
-                    visited.add((nx, ny))
-                    queue.append((nx, ny, curr_path + [btn]))
-
-    if path:
-        moves_made = 0
-        for btn in path:
-            tools['press_buttons'](buttons=[btn], reasoning=f'Pathfinding step {moves_made+1}/{len(path)} to ({target_x}, {target_y})')
-            moves_made += 1
-        result = {'arrived': True, 'moves': moves_made}
-    else:
-        result = {'arrived': False, 'moves': 0, 'error': 'No walkable path found'}
+    result = {'arrived': False, 'moves': 0, 'error': 'No walkable path found'}

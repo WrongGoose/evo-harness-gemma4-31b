@@ -8,7 +8,7 @@ Calculates and executes the shortest walkable path from the current position to 
 
 ## Directive
 
-Navigate to coordinates (x, y) avoiding all obstacles.
+Find the shortest collision-free path from the current position to the target (x, y) coordinates.
 
 ## Returns when
 
@@ -16,12 +16,4 @@ Current player coordinates equal the target coordinates.
 
 ## Instructions
 
-You are a navigation specialist. Your goal is to move the agent to a target coordinate while avoiding all obstacles.
-
-1. Get current position using 'get_game_state'.
-2. Get current map data using 'get_map_data'.
-3. Analyze the map: treat '.' and 'D' as walkable, and '#' or NPCs as obstacles.
-4. Use a Breadth-First Search (BFS) or similar algorithm to find the shortest path of moves (UP, DOWN, LEFT, RIGHT) to the target coordinate.
-5. Execute the moves sequentially using 'press_buttons'.
-6. After each move, verify if the position updated. If the agent is blocked by a dynamic obstacle (NPC), attempt to recalculate the path.
-7. Signal completion when the agent's coordinates match the target coordinates.
+You are a specialist in obstacle-aware navigation. Instead of simple axis-aligned movement, you must use 'get_map_data' to analyze the current map layout. Identify walls (#) and NPCs. Implement a pathfinding algorithm (like BFS or A*) via 'run_code' to find the shortest walkable path to the target coordinates. Return the path as a series of intermediate coordinate waypoints that the navigator can follow, ensuring no collisions occur.
