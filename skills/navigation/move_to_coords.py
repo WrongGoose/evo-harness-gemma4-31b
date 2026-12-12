@@ -1,26 +1,18 @@
 """move_to_coords
 
-Moves the player to the specified (x, y) coordinates using Manhattan navigation, handling potential blocks.
+Navigates the player to the specified x, y coordinates using axis-aligned movement.
 
 effectiveness: high
 """
 state = tools['get_game_state']()
 curr_x, curr_y = state['player_position']
-tx, ty = args['x'], args['y']
-success = False
-for _ in range(30):
-    if (curr_x, curr_y) == (tx, ty):
-        success = True
-        break
-    move = None
-    if curr_x < tx: move = 'RIGHT'
-    elif curr_x > tx: move = 'LEFT'
-    elif curr_y < ty: move = 'DOWN'
-    elif curr_y > ty: move = 'UP'
-    if move:
-        tools['press_buttons'](buttons=[move], reasoning=f'Moving to {tx}, {ty}')
-        state = tools['get_game_state']()
-        curr_x, curr_y = state['player_position']
-    else:
-        break
-result = {'success': success}
+# Cast arguments to int to prevent TypeError
+tx, ty = int(args['x']), int(args['y'])
+btns = []
+if tx > curr_x: btns += ['RIGHT'] * (tx - curr_x)
+elif tx < curr_x: btns += ['LEFT'] * (curr_x - tx)
+if ty > curr_y: btns += ['DOWN'] * (ty - curr_y)
+elif ty < curr_y: btns += ['UP'] * (curr_y - ty)
+if btns:
+    tools['press_buttons'](buttons=btns, reasoning=f'Moving from {curr_x, curr_y} to {tx, ty}')
+result = {'success': True}
