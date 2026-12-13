@@ -1,8 +1,8 @@
 """move_to_coords
 
-Moves the player to target coordinates, verifying position changes to detect blockages.
+Basic coordinate movement; replace with bfs_move for complex environments.
 
-effectiveness: medium
+effectiveness: low
 """
 tx, ty = args['x'], args['y']
 state = tools['get_game_state']()

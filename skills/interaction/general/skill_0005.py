@@ -1,8 +1,8 @@
 """interact_with_npc_at_coords
 
-Moves to a position adjacent to the target coordinates, faces the target, and presses A to interact.
+interact_with_npc_at_coords (Deprecated in favor of interact_at_coords)
 
-effectiveness: high
+effectiveness: medium
 """
 target_x, target_y = args['x'], args['y']
 state = tools['get_game_state']()
