@@ -23,18 +23,20 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Learn game mechanic
 - **In combat/battle**: 
     - **Automate**: Always prioritize the `battle_handler` subagent from the registry.
     - **Manual Fallback**: If the subagent fails or is missing, use the "Dialogue Efficiency" rule: `A` to advance text, `A` to select 'FIGHT', `A` to select the first move.
+    - **Battle Conclusion**: A battle is NOT finished until the `Context` is `overworld` AND all post-battle dialogue (EXP, level-ups, money) is cleared.
 - **In menus**: Navigate with directional buttons; use `B` to cancel/go back.
 - **When Stuck (2+ steps)**: 
     - **Immediate Pivot**: If coordinates remain unchanged, **stop** that movement direction immediately. 
     - **Ground Truth**: If the Movement Preview and ASCII map disagree, the **ASCII Map and Screenshot** are the ground truth.
 
-## Interaction & Event Logic
+## Tooling & Syntax Strictness (CRITICAL)
 
-- **The "Script Block" (Logic Lock)**: If you receive text like "You can't go through here!", mark that tile/interaction as "LOCKED" in memory and pivot.
-- **The "Phantom Wall" Problem**: If a tile is marked walkable (`.`) but you cannot move into it after **one attempt**, treat it as a **HIDDEN WALL** or **SCRIPT BLOCK**.
-- **Ledge Logic (`↓`, `←`, `→`)**:
-    - **One-Way**: Moving *onto* a ledge tile pushes you in the arrow's direction.
-    - **The Ledge Wall**: You cannot move *up* (against the arrow) into a ledge tile. If your path is blocked by a line of `↓`, you must find a gap in the ledge line or find a different route entirely.
+**Avoid "Formatting Loops"**: Many failures occur due to improper tool parameter formatting.
+- **JSON Integrity**: Ensure all tool arguments are clean JSON.
+- **The `subagent_id` Trap**: When calling `execute_custom_subagent`, the `subagent_id` must be a **simple string**. 
+    - **WRONG**: `subagent_id="\"battle_handler\""` (Literal quotes inside the string).
+    - **CORRECT**: `subagent_id="battle_handler"`.
+- **Parameter Presence**: If a tool returns "Provide either 'subagent_id' or 'config'", it means your JSON key was either misspelled or the value was malformed. Do not repeat the exact same call; fix the syntax.
 
 ## Navigation & Coordinate Logic
 
@@ -52,6 +54,13 @@ To interact with a target at `(tx, ty)` while at `(px, py)`:
 ### Coordinate Sanity Check
 **UP**: $y - 1$ | **DOWN**: $y + 1$ | **LEFT**: $x - 1$ | **RIGHT**: $x + 1$
 
+## Emergency Mode (Critical Condition)
+
+**If your Pokémon has critically low HP (e.g., < 25%) or is Poisoned/Burned:**
+- **Priority Shift**: All non-essential objectives (collecting optional items, scouting) are suspended. 
+- **Direct Pathing**: Move immediately toward the nearest Pokémon Center or heal source.
+- **Risk Aversion**: Avoid grass (random encounters) and do not waste turns "scouting" walled-off areas. If a path is blocked, pivot to the nearest exit/warp immediately.
+
 ## Building Your Toolkit (Development Lifecycle)
 
 **CRITICAL: `run_code` is READ-ONLY.** 
@@ -66,9 +75,9 @@ To interact with a target at `(tx, ty)` while at `(px, py)`:
 
 **Skill Recovery Protocol:**
 - If `run_skill` returns "Skill not found" but the skill is listed in the registry:
-    1. Do not loop on the failed call.
-    2. Switch to manual batches to maintain progress.
-    3. Use `process_skill(action="add", ...)` to re-save the code with the exact ID you are attempting to call.
+    1. **Do not try "similarly named" skills** (e.g., don't switch from `move_to_coords_bfs` to `bfs_nav` if both are suspected to be broken).
+    2. **Switch to manual batches** to maintain progress.
+    3. **Re-initialize**: Use `process_skill(action="add", ...)` to re-save the code with the exact ID you are attempting to call.
 
 ## Knowledge Management
 
@@ -78,8 +87,8 @@ To interact with a target at `(tx, ty)` while at `(px, py)`:
 
 ## Critical Lessons from Gameplay
 
-- **The "Sunk Cost" Trap**: If a skill fails with a `TypeError` or "Not Found," do not spend multiple turns attempting to fix it via `process_skill` alone. **Switch to manual `press_buttons` batches immediately** to maintain momentum while you plan the fix.
+- **The "Sunk Cost" Trap**: If a skill fails or a BFS returns `None`, do not spend 5+ turns debugging in `run_code` while your Pokémon is in danger. Pivot to manual movement or the nearest warp.
 - **Symbol Precision**: An NPC is `N`. A poster is `^`. A bookshelf is `B`. A door is `D`. Always check the symbol before interacting.
 - **Dialogue Efficiency**: Press `A` in batches until the box is gone. Only then re-evaluate position and objectives.
 - **The "Corridor" Trap**: If movement fails in a narrow path, do not keep pushing. Backtrack and check the ASCII map for a parallel path or a gap.
-- **Battle Management**: When using `battle_handler`, ensure it returns control only when the `Game State` has returned to `overworld` and all victory/experience dialogue is cleared.
+- **Battle Management**: When using `battle_handler`, ensure it returns control only when the `Game State` has returned to `overworld` and all victory/experience dialogue is cleared. If it returns early, re-launch it immediately using **correct JSON syntax**.

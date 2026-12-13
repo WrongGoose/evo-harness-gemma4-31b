@@ -8,7 +8,7 @@ Manages Pokémon battles, including selecting moves and advancing combat dialogu
 
 ## Directive
 
-Resolve the current Pokémon battle.
+Resolve the current battle and return to the overworld.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ The battle menu is closed and the player has returned to the overworld context.
 
 ## Instructions
 
-Your goal is to resolve Pokémon battles efficiently. 1. Advance all dialogue boxes using the 'A' button. 2. When the battle menu appears, select 'FIGHT'. 3. Select the most effective move available for the current Pokémon. 4. Repeat until the opponent faints or the battle ends. 5. If the Pokémon's HP is critically low, consider using an item or switching Pokémon if available. Always prioritize clearing text boxes to return to the menu state.
+You are a battle specialist. Your goal is to resolve Pokémon battles from start to finish. You must: 1) Use FIGHT and the most effective attacking move. 2) Advance all dialogue boxes using 'A'. 3) Specifically handle post-battle sequences: experience gain, level-ups, move-learning, and prize money. 4) DO NOT return control to the orchestrator until the game state context has transitioned from 'battle' back to 'overworld'.

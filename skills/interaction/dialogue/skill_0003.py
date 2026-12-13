@@ -1,6 +1,6 @@
 """drain_dialogue
 
-Repeatedly presses the A button until the game context is no longer 'dialogue', effectively clearing all text boxes.
+Drains all active dialogue boxes by repeatedly pressing A until the game state changes or dialogue is gone.
 
 effectiveness: high
 """
