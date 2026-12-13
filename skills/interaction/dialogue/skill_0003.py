@@ -1,14 +1,12 @@
 """drain_dialogue
 
-Repeatedly presses A until the dialogue box is cleared and the agent returns to the overworld state.
+Automatically presses the A button until all dialogue in the current sequence is cleared and the player returns to the overworld.
 
 effectiveness: high
 """
-attempts = 0
-while attempts < 20:
+while True:
     state = tools['get_game_state']()
-    if state.get('context') != 'dialogue':
+    if state['context'] != 'dialogue':
         break
-    tools['press_buttons'](buttons=['A'], reasoning='Draining dialogue box')
-    attempts += 1
-result = 'Dialogue cleared'
+    tools['press_buttons'](buttons=['A'], reasoning='Draining dialogue sequence')
+result = 'Dialogue fully drained'

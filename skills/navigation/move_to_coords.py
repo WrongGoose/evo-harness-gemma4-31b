@@ -1,32 +1,30 @@
 """move_to_coords
 
-Navigates the player to specific X, Y coordinates. Updated to ensure integer casting of arguments and basic obstacle handling.
+Moves the player to target coordinates, verifying position changes to detect blockages.
 
-effectiveness: low
+effectiveness: medium
 """
+tx, ty = args['x'], args['y']
 state = tools['get_game_state']()
-map_data = tools['get_map_data']()
-curr_x, curr_y = state['player_position']
-target_x, target_y = int(args['x']), int(args['y'])
-
-max_steps = 100
-steps = 0
-while [curr_x, curr_y] != [target_x, target_y] and steps < max_steps:
-    # Determine move
-    btn = None
-    if curr_x < target_x:
-        btn = 'RIGHT'
-    elif curr_x > target_x:
-        btn = 'LEFT'
-    elif curr_y < target_y:
-        btn = 'DOWN'
-    elif curr_y > target_y:
-        btn = 'UP'
-    
-    if btn:
-        tools['press_buttons'](buttons=[btn], reasoning=f'Moving toward {target_x}, {target_y}')
-        state = tools['get_game_state']()
-        curr_x, curr_y = state['player_position']
-    steps += 1
-
-result = {'success': [curr_x, curr_y] == [target_x, target_y], 'final_pos': [curr_x, curr_y]}
+cx, cy = state['player_position']
+# Move X
+while cx != tx:
+    btn = ['RIGHT'] if tx > cx else ['LEFT']
+    tools['press_buttons'](buttons=btn, reasoning=f'Moving to X {tx}')
+    new_pos = tools['get_game_state']()['player_position']
+    if new_pos == (cx, cy):
+        result = f'Blocked at ({cx}, {cy}) while moving X'
+        break
+    cx, cy = new_pos
+if 'Blocked' not in str(result if 'result' in locals() else ''):
+    # Move Y
+    while cy != ty:
+        btn = ['DOWN'] if ty > cy else ['UP']
+        tools['press_buttons'](buttons=btn, reasoning=f'Moving to Y {ty}')
+        new_pos = tools['get_game_state']()['player_position']
+        if new_pos == (cx, cy):
+            result = f'Blocked at ({cx}, {cy}) while moving Y'
+            break
+        cx, cy = new_pos
+    if 'Blocked' not in str(result if 'result' in locals() else ''):
+        result = 'Reached target'

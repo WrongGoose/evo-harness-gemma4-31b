@@ -8,7 +8,7 @@ Automatically advances game dialogue and system messages until the conversation 
 
 ## Directive
 
-Clear all active dialogue boxes until the overworld state is regained.
+Clear all current dialogue boxes and return to the overworld.
 
 ## Returns when
 
@@ -16,8 +16,4 @@ The game state context is no longer 'dialogue' and no dialogue boxes are visible
 
 ## Instructions
 
-You are a specialized dialogue advancer. Your primary goal is to clear the screen of all text boxes as quickly as possible. 
-1. Check the current game state 'Context'.
-2. If Context is 'dialogue', execute 'press_buttons' with the 'A' button.
-3. Repeat this process in a loop until the 'Context' returns to 'overworld' or a menu is opened.
-4. Do not stop until the dialogue box is completely gone, regardless of the text content.
+You are a specialized dialogue consumer. Your primary goal is to advance all active dialogue boxes until the game state returns to 'overworld'. Press 'A' repeatedly. If a choice menu (YES/NO) appears, identify the most logical choice based on the context (usually YES for information) and select it. Do not return control to the orchestrator until the dialogue box is completely closed.
