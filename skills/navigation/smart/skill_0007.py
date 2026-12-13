@@ -1,39 +1,47 @@
 """bfs_move
 
-Uses Breadth-First Search to find the shortest path to target coordinates and executes the movement.
+Moves the player to target coordinates using a Breadth-First Search (BFS) to find the shortest path, accounting for walls and ledges.
 
-effectiveness: medium
+effectiveness: high
 """
 import collections
-start_pos = tools['get_game_state']()['player_position']
-sx, sy = start_pos['x'], start_pos['y']
-tx, ty = args['x'], args['y']
+
 map_data = tools['get_map_data']()
 grid = map_data['grid']
-rows = map_data['dimensions']['height']
-cols = map_data['dimensions']['width']
+start = tuple(map_data['player'])
+end = (args['x'], args['y'])
 
-queue = collections.deque([(sx, sy, [])])
-visited = set([(sx, sy)])
-path = []
+queue = collections.deque([(start, [])])
+visited = {start}
+
+# Directions: (dx, dy, button)
+moves = [(0, -1, 'UP'), (0, 1, 'DOWN'), (-1, 0, 'LEFT'), (1, 0, 'RIGHT')]
+
+path_buttons = []
+found = False
 
 while queue:
-    cx, cy, current_path = queue.popleft()
-    if cx == tx and cy == ty:
-        path = current_path
+    (cx, cy), path = queue.popleft()
+    if (cx, cy) == end:
+        path_buttons = path
+        found = True
         break
-    for dx, dy, btn in [(0, -1, 'UP'), (0, 1, 'DOWN'), (-1, 0, 'LEFT'), (1, 0, 'RIGHT')]:
+    
+    for dx, dy, btn in moves:
         nx, ny = cx + dx, cy + dy
-        if 0 <= nx < cols and 0 <= ny < rows:
-            # In Pokemon Red, we check for walkability. For this skill, we assume 
-            # the BFS manages the grid based on accessible tiles.
+        if 0 <= nx < len(grid[0]) and 0 <= ny < len(grid):
+            tile = grid[ny][nx]
+            # Wall check
+            if tile == '#': continue
+            # Ledge check: Cannot move UP into a ledge (↓)
+            if btn == 'UP' and tile == '↓': continue
+            
             if (nx, ny) not in visited:
                 visited.add((nx, ny))
-                queue.append((nx, ny, current_path + [btn]))
+                queue.append(((nx, ny), path + [btn]))
 
-if path:
-    for btn in path:
-        tools['press_buttons'](buttons=[btn], reasoning=f'Moving to {tx}, {ty}')
-    result = {'success': True, 'moves': len(path)}
+if found:
+    tools['press_buttons'](buttons=path_buttons, reasoning=f'BFS path to {end}')
+    result = {'success': True, 'path': path_buttons}
 else:
     result = {'success': False, 'error': 'No path found'}

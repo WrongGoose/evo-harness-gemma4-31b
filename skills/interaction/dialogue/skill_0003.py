@@ -1,13 +1,18 @@
 """drain_dialogue
 
-Repeatedly presses A to clear all active dialogue boxes until the game returns to exploration mode.
+Repeatedly presses the A button until the game context is no longer 'dialogue', effectively clearing all text boxes.
 
 effectiveness: high
 """
-max_attempts = 50
-for i in range(max_attempts):
+import time
+
+count = 0
+max_attempts = 20
+while count < max_attempts:
     state = tools['get_game_state']()
-    if state.get('context') != 'dialogue':
+    if state['context'] != 'dialogue':
         break
-    tools['press_buttons'](buttons=['A'], reasoning=f'Draining dialogue step {i+1}')
-result = {'success': True}
+    tools['press_buttons'](buttons=['A'], reasoning='Draining dialogue... a-button press')
+    count += 1
+
+result = {'success': True, 'buttons_pressed': count}
