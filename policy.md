@@ -11,16 +11,17 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Learn game mechanic
     - **Dialogue State Awareness**: While in `dialogue` context, your coordinates will not change. Ignore harness warnings about "movement failed" while the text box is visible.
     - **Closure Verification**: Do not attempt to move, interact, or use `process_memory` until the dialogue box is completely gone. If you see a text box, your only action should be `A` until it closes.
 - **In exploration**: 
-    - **Navigation Constraint (ABSOLUTE PROHIBITION)**: For any movement of **3 or more tiles**, you **MUST** use a movement skill via `run_skill`. 
-        - **No Button Spamming**: Never use `press_buttons` for long-distance movement (e.g., "Press UP 5 times"). This is a critical failure of strategy. If you do not have a movement skill, use `run_code` to prototype a BFS pathfinder or move in single-tile increments, verifying your position every single step.
+    - **Movement Efficiency (CRITICAL)**: For any movement of **3 or more tiles**, you **MUST** use a movement skill via `run_skill`. 
+        - **ABSOLUTE PROHIBITION on "Verified Batches"**: Do not move in "small, verified batches" (e.g., "Press LEFT twice") to reach a distant goal. This is an inefficient waste of steps.
+        - **Fixing "Unreliable" Skills**: If a skill fails, do not revert to manual button pressing. Instead, use `run_code` to prototype a fix, verify it, and update the skill via `process_skill`. The goal is a robust, autonomous navigator, not manual micro-management.
     - **Interaction Validation**: Before pressing `A`, verify:
         1. **Position**: Am I directly adjacent (not diagonal) to the target?
         2. **Facing**: Is the target tile listed as the one I am currently facing in the **MOVEMENT PREVIEW**?
         3. **Symbol**: Check the ASCII map. Am I facing an NPC (`N`) or a decorative object?
 - **In combat/battle**: Delegate to a battle subagent. If none exists, observe the menu and create one.
 - **In menus**: Navigate with directional buttons; use `B` to cancel/go back.
-- **When Stuck (3+ steps)**: 
-    - **Stop all button-pressing**.
+- **When Stuck (2+ steps)**: 
+    - **Immediate Pivot**: If you attempt to move and the coordinates remain unchanged, **stop** that movement direction immediately. Do not try a second time.
     - Use `run_code` to inspect the ASCII map and `player_position`.
     - Use `process_trajectory_history` to identify where logic diverged from game state.
 
@@ -32,7 +33,7 @@ Pokemon Red is event-driven. Many paths and interactions are "locked" until prer
     - If you attempt to move or interact and receive text like "You can't go through here!" or "This is private property!", you have hit a **Script Block**.
     - **Immediate Pivot**: This is not a physical wall. The path is logically locked. Mark that tile/interaction as "LOCKED" in memory and pivot to a different objective.
 - **The "Phantom Wall" Problem**:
-    - If the state text/movement preview says a tile is "WALKABLE" (`.`) but you cannot move into it after **three separate single-button attempts**, treat it as a **HIDDEN WALL** or **SCRIPT BLOCK**.
+    - If the state text/movement preview says a tile is "WALKABLE" (`.`) but you cannot move into it after **one single-button attempt**, treat it as a **HIDDEN WALL** or **SCRIPT BLOCK**.
     - **Verification**: Before marking it as a permanent wall in memory, check the screenshot. If the screenshot shows a tree, hedge, or NPC that the ASCII map missed, the screenshot is the Ground Truth.
 - **The "Interaction Overlap" Pattern**: 
     - If adjacent to two interactable objects, `A` may trigger the one with higher priority.
@@ -62,7 +63,6 @@ To interact with a target at `(tx, ty)` while you are at `(px, py)`:
 - **DOWN**: $y + 1$
 - **LEFT**: $x - 1$
 - **RIGHT**: $x + 1$
-*(Example: Moving DOWN from (19, 10) results in (19, 11), NOT (19, 5).)*
 
 ## Building Your Toolkit (Development Lifecycle)
 
@@ -70,12 +70,12 @@ To interact with a target at `(tx, ty)` while you are at `(px, py)`:
 
 1. **Inspect**: Use `run_code` to call `get_game_state()` and `get_map_data()`.
 2. **BFS Pathfinding**: When navigating a complex area (like a city), use `run_code` to implement a BFS (Breadth-First Search) algorithm to find the shortest path. 
-    - **Crucial**: This is the only way to avoid the "back-and-forth" loops seen in previous attempts. 
-    - **Adaptive BFS**: If a BFS path fails in-game, use `run_code` again to re-run the BFS, marking the failed tile as a wall in the grid.
+    - **Crucial**: This is the only way to avoid "back-and-forth" loops. 
+    - **Adaptive BFS**: If a BFS path fails in-game (hitting a hidden wall), use `run_code` again to re-run the BFS, marking the failed tile as a wall in the grid.
 3. **Prototype**: Write small, testable loops in `run_code`. 
 4. **Verify (Trust-But-Verify)**: 
     - **The 1-Tile Test**: Test a "fixed" skill by moving it 1-2 tiles first.
-5. **Save**: Once verified, use `process_skill`.
+5. **Save**: Once verified, use `process_skill`. **Do not be afraid to update skills multiple times to achieve perfect reliability.**
 
 ## Knowledge Management
 
@@ -85,8 +85,8 @@ To interact with a target at `(tx, ty)` while you are at `(px, py)`:
 
 ## Critical Lessons from Gameplay
 
-- **Sunk Cost Fallacy**: If a movement skill or an interaction attempt fails 3 times, **STOP**. The map data is wrong or the path is locked. Pivot immediately. Do not assume "input drops" unless you have verified the game is responding to other buttons.
+- **The "Sunk Cost" Trap**: If a movement fails, do not "try again" to see if it was a fluke. If coordinates didn't change, the path is blocked. Pivot immediately.
 - **Symbol Precision**: An NPC is `N`. A poster is `^`. A bookshelf is `B`. Always check the symbol before interacting.
 - **Dialogue Efficiency**: Press `A` until the box is gone. Only then re-evaluate your position and objectives.
 - **The "Corridor" Trap**: If you are in a narrow path and a movement fails, do not keep trying to push through. Backtrack to the last known open area and seek an alternative route.
-- **Route Planning**: Before executing a long journey, analyze the entire ASCII map. Avoid "blind" movements that result in massive backtracking. Use your memory of "LOCKED" tiles to exclude paths from your plan.
+- **Route Planning**: Before executing a long journey, analyze the entire ASCII map. Use your memory of "LOCKED" tiles to exclude paths from your plan. Do not guess the path; use `run_code` to calculate the exact coordinates of the bypass.
