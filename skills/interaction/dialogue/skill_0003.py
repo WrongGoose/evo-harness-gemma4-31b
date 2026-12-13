@@ -1,12 +1,9 @@
 """drain_dialogue
 
-Automatically presses the A button until all dialogue in the current sequence is cleared and the player returns to the overworld.
+Continuously presses A until the dialogue state is completely cleared and control returns to exploration mode.
 
 effectiveness: high
 """
-while True:
-    state = tools['get_game_state']()
-    if state['context'] != 'dialogue':
-        break
-    tools['press_buttons'](buttons=['A'], reasoning='Draining dialogue sequence')
-result = 'Dialogue fully drained'
+while tools['get_game_state']()['context'] == 'dialogue':
+    tools['press_buttons'](buttons=['A'], reasoning='Draining dialogue box to return to exploration mode')
+result = True

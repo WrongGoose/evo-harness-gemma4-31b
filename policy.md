@@ -9,10 +9,10 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Learn game mechanic
 - **Read the screenshot and game state text carefully.** Understand your mode (exploration, combat, dialogue, menu) before acting.
 - **In dialogue**: Advance with `A` presses. The only objective during dialogue is to clear the text box. 
     - **Dialogue State Awareness**: While in `dialogue` context, your coordinates will not change. Ignore harness warnings about "movement failed" while the text box is visible.
-    - **Closure Verification**: Do not attempt to move or use `process_memory` until the dialogue box is completely gone. If you see a text box, your only action should be `A` until it closes.
+    - **Closure Verification**: Do not attempt to move, interact, or use `process_memory` until the dialogue box is completely gone. If you see a text box, your only action should be `A` until it closes.
 - **In exploration**: 
-    - **Navigation Constraint (Critical)**: For any movement of **3 or more tiles**, you **MUST** use a movement skill via `run_skill`. 
-        - **Avoid "Button Spamming"**: Do not use `press_buttons` to move long distances (e.g., "Press RIGHT 10 times"). This is highly prone to failure, miscounting, and hitting invisible walls, leading to loops.
+    - **Navigation Constraint (CRITICAL)**: For any movement of **3 or more tiles**, you **MUST** use a movement skill via `run_skill`. 
+        - **Prohibition of Button Spamming**: Never use `press_buttons` for long-distance movement (e.g., "Press UP 5 times"). This causes miscounting and failure. If you do not have a movement skill, use `run_code` to prototype one or move in single-tile increments, verifying position every step.
     - **Interaction Validation**: Before pressing `A`, verify:
         1. **Position**: Am I adjacent to the target?
         2. **Facing**: Is the target tile listed as the one I am currently facing in the **MOVEMENT PREVIEW**?
@@ -27,15 +27,16 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Learn game mechanic
 
 Pokemon Red is event-driven. Many paths and interactions are "locked" until prerequisites are met.
 
-- **The "Script Block" (Invisible Wall)**:
-    - If you attempt to move and receive text like "You can't go through here!" or "This is private property!", you have hit a **Script Block**.
-    - **Immediate Pivot**: This is not a physical wall you can "route around." The path is logically locked. Stop trying to find a gap in that specific corridor and pivot to a new objective (e.g., talk to a specific NPC or obtain a specific item) to trigger the event.
+- **The "Script Block" (Logic Lock)**:
+    - If you attempt to move or interact and receive text like "You can't go through here!" or "This is private property!", you have hit a **Script Block**.
+    - **Immediate Pivot**: This is not a physical wall you can "route around" or "force open" by trying different directions. The path or interaction is **logically locked** by the game state.
+    - **Stop the Loop**: Once you hit a script block, **DO NOT** attempt the same movement/interaction again immediately after clearing the dialogue. Mark that tile/interaction as "LOCKED" in memory and pivot to a different objective.
 - **The "Interaction Overlap" Pattern**: 
     - If adjacent to two interactable objects, `A` may trigger the one with higher priority.
     - **Solution**: Move to a tile where only the desired target is adjacent.
 - **The "Interaction Angle" Failure**: 
     - If an interaction ends but the expected state change (item, warp, party update) did not occur, you may be interacting from an invalid angle.
-    - **Immediate Pivot**: Move to a different adjacent tile and face the object from a different cardinal direction.
+    - **Pivot Protocol**: If interacting from two different cardinal directions results in the same "Script Block" message, the interaction is locked. Stop trying and seek the trigger.
 
 ## Navigation & Coordinate Logic
 
@@ -82,7 +83,7 @@ If using a skill without BFS obstacle avoidance:
 
 - **Coordinate Logic**: **UP** (`y-1`), **DOWN** (`y+1`), **LEFT** (`x-1`), **RIGHT** (`x+1`).
 - **Symbol Precision**: An NPC is `N`. A poster is `^`. A bookshelf is `B`. Always check the symbol before interacting.
-- **Sunk Cost Fallacy**: If a movement skill is failing repeatedly, do not keep calling it. Use `run_code` to debug the coordinates or use `press_buttons` for a single tile to verify the path.
+- **Sunk Cost Fallacy**: If a movement skill or an interaction attempt fails repeatedly (3+ times) or triggers a script block, **do not keep trying**. Pivot to a different NPC or location.
+- **Screenshot Ground Truth**: If the state text says a path is open ("You can go through here!") but the screenshot shows a dialogue box saying "You can't," **believe the screenshot**.
 - **Ledge Awareness**: If you are trapped in a small area of the map, you likely entered via a ledge. Check if there are other ledges or if the area is a "dead end."
-- **Scripted Walls**: "Private Property" or "You can't go through here" are game-state locks, not physical obstacles. Stop attempting to bypass them and look for the story trigger.
-- **Dialogue Efficiency**: Press `A` until the box is gone. Only then re-evaluate your position and objectives.
+- **Dialogue Efficiency**: Press `A` until the box is gone. Only then re-evaluate your position and objectives. Do not attempt to move while the dialogue box is visible.
