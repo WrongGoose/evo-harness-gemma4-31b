@@ -1,6 +1,6 @@
 """move_to_coords
 
-Basic coordinate movement; replace with bfs_move for complex environments.
+Standard movement to coordinates; currently bypassed by the agent in favor of manual batching due to lack of per-step verification.
 
 effectiveness: low
 """

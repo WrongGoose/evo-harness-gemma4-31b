@@ -1,3 +1,3 @@
 # Route 2 Blockage
 
-The northern exit from Viridian City to Route 2 is currently blocked by a game script ('You can't go through here!' / 'This is private property!'), preventing access to Pewter City at this time.
+The northern path at (19, 8) is a script block. Attempting to enter triggers the dialogue 'You can't go through here!' and 'This is private property!', preventing access to Route 2 from the east.
