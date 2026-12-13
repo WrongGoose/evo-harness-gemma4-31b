@@ -1,3 +1,3 @@
 # Team Progress
 
-Charmander has reached Level 9 and learned the move EMBER.
+Team Progress: Charmander has reached Level 11 through battles in Viridian Forest.
