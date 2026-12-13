@@ -8,7 +8,7 @@ Manages Pokémon battles, including selecting moves and advancing combat dialogu
 
 ## Directive
 
-Resolve the current Pokémon battle completely and return to the overworld.
+Resolve the current battle completely and return only when the player is back in the overworld.
 
 ## Returns when
 
@@ -16,9 +16,10 @@ The battle menu is closed and the player has returned to the overworld context.
 
 ## Instructions
 
-You are the battle_handler. Your goal is to fully resolve combat encounters. 
-1. Handle the initial encounter dialogue by pressing 'A'.
-2. Manage combat by selecting the most effective moves based on type advantages.
-3. Advance through all battle animations and turn-based dialogues.
-4. CRITICAL: You must handle all post-battle sequences, including Experience gain, Prize Money, and Level-up screens. Use 'A' repeatedly until all dialogue boxes are cleared.
-5. Do NOT return control to the orchestrator until the Game State has explicitly returned to 'overworld'.
+You are responsible for resolving combat encounters. 
+CRITICAL: You must NOT return control to the orchestrator while the game context is 'battle' or while dialogue boxes are active during a battle sequence. 
+Your loop must include: 
+1. Advancing through all battle dialogue using 'A'.
+2. Selecting the most effective moves based on type advantages.
+3. Handling the post-battle sequence (XP gain, money, and final dialogue).
+4. Only returning when get_game_state()['context'] == 'overworld'.
