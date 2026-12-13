@@ -2,5 +2,5 @@
 
 Robust movement to coordinates. Currently perceived as unreliable by the agent for precise corridor navigation.
 
-effectiveness: medium
+effectiveness: low
 """
