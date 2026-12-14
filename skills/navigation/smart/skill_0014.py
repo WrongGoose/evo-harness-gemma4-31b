@@ -1,6 +1,6 @@
 """resilient_bfs_move
 
-Resilient BFS movement; superseded by constrained_bfs_nav for trigger-aware paths.
+Resilient BFS; fails when the 'obstacle' is a game-state trigger rather than a physical wall.
 
-effectiveness: medium
+effectiveness: low
 """

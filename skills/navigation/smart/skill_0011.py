@@ -1,8 +1,8 @@
 """robust_bfs_nav
 
-Standard BFS navigation; superseded by safe_bfs_nav when dynamic constraints (reset triggers) are present.
+Standard BFS navigation; ineffective in areas with invisible reset triggers as it cannot avoid specific walkable tiles.
 
-effectiveness: medium
+effectiveness: low
 """
 import collections
 state = tools['get_game_state']()
