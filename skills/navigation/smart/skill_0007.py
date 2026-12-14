@@ -1,8 +1,8 @@
 """bfs_move
 
-Moves the player to target coordinates using a Breadth-First Search (BFS) to find the shortest path, accounting for walls and ledges.
+Basic BFS movement; superseded by constrained_bfs_nav for complex environments.
 
-effectiveness: high
+effectiveness: medium
 """
 import collections
 

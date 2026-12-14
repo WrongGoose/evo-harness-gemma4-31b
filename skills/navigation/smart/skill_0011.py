@@ -1,6 +1,6 @@
 """robust_bfs_nav
 
-Robust BFS navigation (currently underutilized when dialogue interrupts occur)
+Robust BFS navigation; superseded by constrained_bfs_nav for trigger-aware paths.
 
 effectiveness: medium
 """
