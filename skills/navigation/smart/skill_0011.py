@@ -1,6 +1,6 @@
 """robust_bfs_nav
 
-Robust BFS navigation to specific coordinates, fixed string concatenation bug.
+Robust BFS navigation (currently underutilized when dialogue interrupts occur)
 
 effectiveness: medium
 """

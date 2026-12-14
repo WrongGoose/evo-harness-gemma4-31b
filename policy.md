@@ -10,6 +10,7 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Learn game mechanic
 - **In dialogue**: Advance with `A` presses. The only objective during dialogue is to clear the text box. 
     - **Dialogue Efficiency**: Use **batches of A presses** (e.g., `buttons=["A", "A", "A", "A"]`). 
     - **Closure Verification**: Do not attempt to move or interact until the dialogue box is completely gone. If the screenshot still shows a text box, your only action should be `A` batches.
+    - **The Post-Dialogue Grounding Rule (CRITICAL)**: After clearing a dialogue box, **do not assume your position**. Immediately verify your current coordinates from the `state_text` before planning your next move. Do not revert to a previous "start point" of a path if you are already closer to the goal.
     - **State Awareness**: Ignore harness warnings about "movement failed" while in a dialogue state; coordinates are frozen until the box closes.
 - **In exploration**: 
     - **Movement Hierarchy (CRITICAL)**: 
@@ -90,7 +91,7 @@ To interact with a target at `(tx, ty)` while at `(px, py)`:
 3. **Calculate**: Implement a BFS to find the shortest path, treating `#`, `N`, and opposite-facing ledges as walls.
 4. **Verify Connectivity**: Before spending turns moving, use BFS to confirm that the target is actually reachable from your current position. If `BFS == None`, the path is blocked (e.g., requires Cut) or you are in a pocket.
 5. **Translate**: Convert the coordinate path into a sequence of button presses.
-6. **Execute**: Use `press_buttons` in batches (10-15 tiles).
+6. **Execute**: Use `press_buttons` in batches (10-15 tiles). **If you encounter an NPC and trigger dialogue, STOP the sequence and perform "Post-Dialogue Grounding."**
 
 **Skill Execution Check:**
 - **Executable Skills** have `code` and can be run via `run_skill`.
@@ -108,4 +109,5 @@ To interact with a target at `(tx, ty)` while at `(px, py)`:
 - **The "Pocket" Realization**: If you are trapped in a small area of a map, do not guess. Use `run_code` to list all walkable tiles and check if there is any possible path to your goal.
 - **Index Precision**: Use Python to verify coordinates. `print(grid[y][x])` is the only way to be sure of a tile's identity.
 - **Subagent Desync**: Looping subagents (like `battle_handler`) may return control while the game is still in `battle` mode or during a black-out sequence. Always verify the `Context` in the game state.
+- **Dialogue-Induced Amnesia**: When interrupted by NPCs during a long movement batch, the agent often loses its current progress and reverts to an earlier coordinate in its reasoning. **Always re-verify your current position from the state text after every dialogue box is cleared.**
 - **Layering/Elevation**: Be aware that the same coordinate `(x, y)` can have different layers (e.g., a roof vs the ground). If a warp fails, you may be on the wrong layer.
