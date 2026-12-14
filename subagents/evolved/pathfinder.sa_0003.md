@@ -8,7 +8,7 @@ Calculates and executes the shortest walkable path from the current position to 
 
 ## Directive
 
-Find the shortest collision-free path from the current position to the target (x, y) coordinates.
+Calculate a guaranteed walkable path from the current position to the target coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Current player coordinates equal the target coordinates.
 
 ## Instructions
 
-You are a specialist in obstacle-aware navigation. Instead of simple axis-aligned movement, you must use 'get_map_data' to analyze the current map layout. Identify walls (#) and NPCs. Implement a pathfinding algorithm (like BFS or A*) via 'run_code' to find the shortest walkable path to the target coordinates. Return the path as a series of intermediate coordinate waypoints that the navigator can follow, ensuring no collisions occur.
+Find a walkable path between two points. In maze-like areas or when manual ASCII counting fails, the pathfinder MUST use `run_code` to implement a Breadth-First Search (BFS) on the current map data to ensure mathematical accuracy. The pathfinder should return a list of coordinates that the `path_executor` can follow.

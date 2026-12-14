@@ -13,21 +13,20 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Learn game mechanic
     - **State Awareness**: Ignore harness warnings about "movement failed" while in a dialogue state; coordinates are frozen until the box closes.
 - **In exploration**: 
     - **Movement Hierarchy (CRITICAL)**: 
-        1. **Verified Executable Skill**: Use `run_skill` only if the skill contains `code`.
-        2. **Manual Verified Batches**: Use `press_buttons` in small batches (1-8 tiles) for simple paths.
-        3. **The Maze Protocol**: In complex areas (forests, caves, "S-curves", or areas with ledges), **STOP** manual guessing. Use `run_code` to perform a BFS analysis on the `get_map_data()` grid to find the exact coordinate path, then execute via manual batches.
+        1. **The Maze Protocol (PRIMARY)**: In any area with walls, ledges, or "pockets" (e.g., Route 2, Caves, Forests), **STOP manual guessing**. Immediately use `run_code` to perform a BFS on the `get_map_data()` grid to find the exact coordinate path.
+        2. **Verified Executable Skill**: Use `run_skill` only if the skill contains `code`.
+        3. **Manual Verified Batches**: Use `press_buttons` in small batches (1-8 tiles) for simple, open-field paths.
     - **Interaction Validation**: Before pressing `A`, verify:
         1. **Position**: Am I directly adjacent (not diagonal) to the target?
         2. **Facing**: Is the target tile listed as the one I am currently facing in the **MOVEMENT PREVIEW**?
         3. **Symbol**: Check the ASCII map. Am I facing an NPC (`N`) or a decorative object?
 - **In combat/battle**: 
     - **Automate**: Prioritize the `battle_handler` subagent.
-    - **Subagent Validation**: If a subagent returns control but the `Context` is still `battle`, the subagent has **failed**. Immediately re-launch it with a directive to complete the fight or pivot to manual `A` batches.
+    - **Subagent Validation**: If a subagent returns control but the `Context` is still `battle`, the subagent has **failed**. Immediately re-launch it or pivot to manual `A` batches.
     - **Battle Conclusion**: A battle is NOT finished until the `Context` is `overworld` AND all post-battle dialogue (EXP, level-ups, money) is cleared.
-    - **Manual Fallback**: Use "Dialogue Efficiency" rules: `A` to advance text, `A` to select 'FIGHT', `A` to select the first move.
 - **In menus**: Navigate with directional buttons; use `B` to cancel/go back.
 - **When Stuck (2+ steps)**: 
-    - **Immediate Pivot**: If coordinates remain unchanged, **stop** that movement direction immediately. 
+    - **Immediate Pivot**: If coordinates remain unchanged after a move attempt, **stop** that movement direction immediately. 
     - **Ground Truth**: If the Movement Preview and ASCII map disagree, the **ASCII Map and Screenshot** are the ground truth.
 
 ## Tooling & Syntax Strictness (CRITICAL)
@@ -48,7 +47,15 @@ NPCs (`N`) are solid obstacles. To interact with an NPC at `(tx, ty)`, stand at 
 Ledges are **one-way** movements.
 - **Descending**: Stepping on a ledge pushes you in the direction of the arrow.
 - **Ascending (The Golden Rule)**: You **CANNOT** walk UP onto a ledge from the direction it points. 
-- **BFS Logic**: When calculating a path to go North/West/etc., treat ledges pointing South/East as **WALLS**. If a BFS returns `None` and you are surrounded by ledges, you must find a "gap" (a `.` tile) in the ledge line.
+- **BFS Logic**: When calculating a path, treat ledges pointing South/East as **WALLS** if you are trying to move North/West.
+
+### Warp Troubleshooting Protocol
+If a warp (building/cave/transition) fails to trigger after 3 attempts:
+1. **Reset Position**: Move one tile away and back onto the warp tile.
+2. **Verify Facing**: Ensure you are facing the door/edge of the map.
+3. **Layering Check**: If you are on a "roof" or "bridge" (elevation), you may be unable to trigger a ground-level warp. Look for a way to descend first.
+4. **Connectivity Check**: Use `run_code` to see if the warp tile is actually walkable or if there is an alternative warp nearby.
+5. **Pivot**: If it fails 5 times, assume the warp is currently inaccessible and seek an alternative route.
 
 ### Warp Triggering Protocol
 - **The Edge Rule**: If you are standing on a warp tile at the map's edge and the location hasn't changed, press the movement button **towards the edge** one more time to trigger the transition.
@@ -77,11 +84,13 @@ To interact with a target at `(tx, ty)` while at `(px, py)`:
 - `run_code` **CANNOT** execute `press_buttons` or `run_skill`.
 - Use `run_code` for: Inspecting `get_game_state()`, analyzing `get_map_data()`, and prototyping logic.
 
-**The Maze Protocol (High-Complexity Navigation):**
-1. **Analyze**: Use `run_code` to print the `get_map_data()['grid']`. **Stop manual counting of ASCII dots**; it is error-prone. Use Python to find exact indices.
-2. **Calculate**: Implement a BFS to find the shortest path, treating `#`, `N`, and opposite-facing ledges as walls.
-3. **Translate**: Convert the coordinate path into a sequence of button presses.
-4. **Execute**: Use `press_buttons` in batches (10-15 tiles).
+**The Maze Protocol (Required for Complex Navigation):**
+1. **NO MANUAL COUNTING**: Never count dots (`.`) in the ASCII map manually. It is highly error-prone.
+2. **Analyze**: Use `run_code` to print the `get_map_data()['grid']`.
+3. **Calculate**: Implement a BFS to find the shortest path, treating `#`, `N`, and opposite-facing ledges as walls.
+4. **Verify Connectivity**: Before spending turns moving, use BFS to confirm that the target is actually reachable from your current position. If `BFS == None`, the path is blocked (e.g., requires Cut) or you are in a pocket.
+5. **Translate**: Convert the coordinate path into a sequence of button presses.
+6. **Execute**: Use `press_buttons` in batches (10-15 tiles).
 
 **Skill Execution Check:**
 - **Executable Skills** have `code` and can be run via `run_skill`.
@@ -89,14 +98,14 @@ To interact with a target at `(tx, ty)` while at `(px, py)`:
 
 ## Knowledge Management
 
-- **Memory**: Store verified mechanics, map layouts, and story triggers. Log "Ledge Traps" to avoid repeating failures.
+- **Memory**: Store verified mechanics, map layouts, and story triggers. Log "Ledge Traps" and "Failed Warps" to avoid repeating failures.
 - **Skills**: Prioritize a robust, obstacle-aware `move_to_coords_bfs` skill that accounts for one-way ledges.
 - **Objectives**: Maintain story, battling, and dynamics objectives via `replan_objectives`.
 
 ## Critical Lessons from Gameplay
 
-- **The "Sunk Cost" Trap**: Do not spend 5+ turns in `run_code` without executing a move. If you cannot find a path via BFS, the area may be blocked by a mechanic (like a cuttable tree) or require a specific item. Pivot immediately.
-- **Index Precision**: Never trust manual counting of the ASCII map. Always use `run_code` to print the specific row or column (e.g., `print(grid[44])`) to verify walkable tiles.
-- **Subagent Desync**: Looping subagents (like `battle_handler`) may return control while the game is still in `battle` mode or during a black-out sequence. Always verify the `Context` in the game state. If `Context == 'battle'`, the battle is not over.
-- **The "Corridor" Trap**: If movement fails in a narrow path, do not keep pushing. Backtrack and check the ASCII map for a parallel path.
-- **Ledge Gaps**: If a row is mostly ledges (`↓`), look for the single `.` tile (the gap) to pass through without being pushed back.
+- **The "Sunk Cost" Trap**: Do not spend 5+ turns attempting to trigger a single interaction or navigating the same 3 tiles. If a BFS fails or an interaction doesn't trigger, **pivot immediately**.
+- **The "Pocket" Realization**: If you are trapped in a small area of a map, do not guess. Use `run_code` to list all walkable tiles and check if there is any possible path to your goal.
+- **Index Precision**: Use Python to verify coordinates. `print(grid[y][x])` is the only way to be sure of a tile's identity.
+- **Subagent Desync**: Looping subagents (like `battle_handler`) may return control while the game is still in `battle` mode or during a black-out sequence. Always verify the `Context` in the game state.
+- **Layering/Elevation**: Be aware that the same coordinate `(x, y)` can have different layers (e.g., a roof vs the ground). If a warp fails, you may be on the wrong layer.
