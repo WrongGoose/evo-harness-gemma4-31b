@@ -1,8 +1,8 @@
 """bfs_move
 
-Basic BFS movement; superseded by constrained_bfs_nav for complex environments.
+Basic BFS move; too simplistic for complex hazard-filled environments like Pewter City.
 
-effectiveness: medium
+effectiveness: low
 """
 import collections
 

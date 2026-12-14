@@ -1,6 +1,6 @@
 """robust_bfs_nav
 
-Robust BFS navigation; superseded by constrained_bfs_nav for trigger-aware paths.
+Standard BFS navigation; superseded by safe_bfs_nav when dynamic constraints (reset triggers) are present.
 
 effectiveness: medium
 """

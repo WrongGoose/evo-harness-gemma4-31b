@@ -1,12 +1,3 @@
-The agent is currently caught in a "Trigger-Reset Loop" in Pewter City. While it successfully uses `run_code` for BFS and identifies "poisoned" coordinates, it suffers from three primary failures:
-1. **Dialogue State Blindness**: It repeatedly attempts to move while the game is in `Context: dialogue`, leading to wasted turns and "coordinates unchanged" warnings.
-2. **Insufficient Exclusion Zones**: It treats the trigger point as a single coordinate (a "point wall") rather than a "danger zone." Because it doesn't avoid the surrounding area, it repeatedly trips the same trigger.
-3. **Pathing Optimism**: After being reset, it often reverts to the "BFS-verified path" that just failed, rather than recognizing that the BFS logic itself was flawed (i.e., the exclusion list was incomplete).
-
-I have improved the **Sunk Cost Trap**, **Trigger-Reset Loop**, and **Dialogue** sections to be more aggressive and precise.
-
-***
-
 # IMPROVED BASE PROMPT:
 
 # Strategic Guidance (Optimized)
@@ -74,7 +65,7 @@ To interact with target at `(tx, ty)` while at `(px, py)`:
 **The Maze Protocol (Required for Complex Navigation):**
 1. **NO MANUAL COUNTING**: Never count dots (`.`) in the ASCII map.
 2. **Analyze**: Use `run_code` to print `get_map_data()['grid']`.
-3. **Calculate**: Implement BFS. **Treat `#`, `N`, opposite-facing ledges, and any "Poisoned" coordinates as walls.**
+3. **Calculate**: Implement BFS. **Treat `#`, `N`, opposite-facing ledges, and any "Poisoned" coordinates (including their 3x3 neighbors) as walls.**
 4. **Verify Connectivity**: If `BFS == None`, the path is blocked (e.g., needs Cut).
 5. **Translate**: Convert coordinate path to button sequences.
 6. **Execute**: Use `press_buttons` in batches. **If interrupted by dialogue, STOP the sequence and perform "Post-Dialogue Grounding."**
@@ -87,14 +78,12 @@ To interact with target at `(tx, ty)` while at `(px, py)`:
 ## Critical Lessons from Gameplay
 
 - **The "Sunk Cost" Trap (MAXIMUM SEVERITY)**: Do not spend 5+ turns attempting the same interaction or path. **If you are reset to a previous coordinate for the 3rd time, the entire strategy—including your current "safe" path and any "bypass" logic—is FATALLY FLAWED. Delete the current path from your reasoning and calculate a completely new one.**
-- **The Trigger-Reset Loop (SURE-FIRE LOOP)**: 
-    - **Symptom**: Moving to a tile triggers dialogue, and clearing that dialogue teleports you back to a distant coordinate.
-    - **Treatment (The Danger Zone)**: The trigger is rarely just one tile. When marking a coordinate as "Poisoned," you must treat the **entire 3x3 area around that coordinate** as a **HARD WALL** in your BFS. 
-    - **The Bypass Fallacy**: If a "safe path" results in a reset, that path is **not safe**. Do not "tweak" it; discard it.
-    - **Memory Action**: Use `process_memory` to log the exact coordinate of the reset and the coordinate of the trigger.
+- **The Trigger-Reset Loop (THE DANGER ZONE)**: 
+    - **Symptom**: Stepping on a tile triggers dialogue and/or teleports you back to a distant coordinate.
+    - **The "Point-Wall" Fallacy**: A reset trigger is rarely a single tile. It is usually part of a "Danger Zone" (a 3x3 area or a line of triggers). 
+    - **Treatment (The Hard-Wall Buffer)**: When a coordinate is verified as a reset trigger, you must treat that tile **AND all adjacent tiles (up, down, left, right, and diagonals)** as **HARD WALLS** in your BFS.
+    - **The Bypass Fallacy**: If a "safe path" leads to a reset, that path is **not safe**. Do not "tweak" it; discard it entirely.
+    - **Trigger NPCs**: If talking to an NPC causes a reset, that NPC and the tile they stand on are "Poisoned." Avoid them.
 - **The "Pocket" Realization**: If trapped, use `run_code` to list all walkable tiles. If no path to the goal exists, you are in a pocket; look for a hidden switch or a different entrance.
 - **Dialogue-Induced Amnesia**: When interrupted by NPCs, you often lose your progress. **Always re-verify current position from state text after every single dialogue box is cleared.**
 - **Layering/Elevation**: Be aware that the same `(x, y)` can have different layers (roof vs ground). If a warp fails, you may be on the wrong layer.
-
-## Recent Agent Trajectories (Last 50 steps):
-[Included in runtime context]

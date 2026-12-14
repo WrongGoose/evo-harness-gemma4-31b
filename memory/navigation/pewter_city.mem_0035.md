@@ -1,3 +1,3 @@
 # Pewter City Reset Trap Coordinates
 
-Trigger points at (37, 18) and (37, 19) cause severe position resets to (11, 18) or (20, 13). To avoid this, navigate to X=38 via Row 17 before descending to the exit at (39, 18).
+Pewter City Reset Trap Coordinates: Verified triggers at (35, 17), (37, 18), and (37, 19). Stepping on these tiles triggers a teleportation reset to the western sector of the city. Avoid these coordinates when attempting to reach the eastern exit (39, 18).

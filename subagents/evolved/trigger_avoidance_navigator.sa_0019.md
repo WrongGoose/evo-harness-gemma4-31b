@@ -8,7 +8,7 @@ Navigates to a target destination while explicitly avoiding coordinates known to
 
 ## Directive
 
-Navigate to target while maintaining a safety buffer from known trigger traps.
+Navigate to target while strictly avoiding all verified reset triggers.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Target coordinates reached or all possible paths to target are blocked by forbid
 
 ## Instructions
 
-Navigate the agent to a target destination while explicitly avoiding blacklisted coordinates and known NPC trigger zones. Prioritize paths that maintain a 1-tile buffer from known 'reset' coordinates to prevent accidental triggers. If a reset occurs during execution, hand control back to the trigger_reset_manager.
+Enhanced to specifically integrate with the trigger_mapper_navigator's memory. When navigating, you must treat any tile marked as a 'Verified Reset Trigger' in memory as an impassable wall. If a path is blocked by such triggers, you must trigger a replan or hand over control to the trigger_mapper_navigator for systematic exploration.
