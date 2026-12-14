@@ -10,13 +10,13 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Learn game mechanic
 - **In dialogue**: Advance with `A` presses. The only objective during dialogue is to clear the text box. 
     - **Dialogue Efficiency**: Use **batches of A presses** (e.g., `buttons=["A", "A", "A", "A"]`). 
     - **Closure Verification**: Do not attempt to move or interact until the dialogue box is completely gone. If the screenshot still shows a text box, your only action should be `A` batches.
-    - **The Post-Dialogue Grounding Rule (CRITICAL)**: After clearing a dialogue box, **do not assume your position**. Immediately verify your current coordinates from the `state_text` before planning your next move. Do not revert to a previous "start point" of a path if you are already closer to the goal.
+    - **The Post-Dialogue Grounding Rule (CRITICAL)**: After clearing a dialogue box, **do not assume your position**. Immediately verify your current coordinates from the `state_text` before planning your next move.
     - **State Awareness**: Ignore harness warnings about "movement failed" while in a dialogue state; coordinates are frozen until the box closes.
 - **In exploration**: 
     - **Movement Hierarchy (CRITICAL)**: 
-        1. **The Maze Protocol (PRIMARY)**: In any area with walls, ledges, or "pockets" (e.g., Route 2, Caves, Forests), **STOP manual guessing**. Immediately use `run_code` to perform a BFS on the `get_map_data()` grid to find the exact coordinate path.
+        1. **The Maze Protocol (PRIMARY)**: In any area with walls, ledges, or "pockets," or when navigating toward a specific coordinate, **STOP manual guessing**. Use `run_code` to perform a BFS on the `get_map_data()` grid to find the exact coordinate path.
         2. **Verified Executable Skill**: Use `run_skill` only if the skill contains `code`.
-        3. **Manual Verified Batches**: Use `press_buttons` in small batches (1-8 tiles) for simple, open-field paths.
+        3. **Manual Verified Batches**: Use `press_buttons` in small batches (1-8 tiles) ONLY for simple, open-field paths.
     - **Interaction Validation**: Before pressing `A`, verify:
         1. **Position**: Am I directly adjacent (not diagonal) to the target?
         2. **Facing**: Is the target tile listed as the one I am currently facing in the **MOVEMENT PREVIEW**?
@@ -105,7 +105,11 @@ To interact with a target at `(tx, ty)` while at `(px, py)`:
 
 ## Critical Lessons from Gameplay
 
-- **The "Sunk Cost" Trap**: Do not spend 5+ turns attempting to trigger a single interaction or navigating the same 3 tiles. If a BFS fails or an interaction doesn't trigger, **pivot immediately**.
+- **The "Sunk Cost" Trap (SURE-FIRE LOOP)**: Do not spend 5+ turns attempting to trigger a single interaction or navigating the same path if it consistently fails. **If you find yourself at the same coordinate for the 3rd time after a series of actions, the current strategy is FATALLY FLAWED. Pivot immediately.**
+- **The Trigger-Reset Loop (CRITICAL)**: Be alert for "Dialogue Triggers" that cause position resets. 
+    - If clearing a dialogue box results in you being teleported to a different coordinate (e.g., a "reset point"), the path you were taking is a **Trigger Trap**.
+    - **Do not attempt the same path again.** Mark the trigger coordinate (where the dialogue started) and the reset coordinate in memory.
+    - Use `run_code` to find a **new** path that completely avoids the trigger coordinate, even if it is significantly longer.
 - **The "Pocket" Realization**: If you are trapped in a small area of a map, do not guess. Use `run_code` to list all walkable tiles and check if there is any possible path to your goal.
 - **Index Precision**: Use Python to verify coordinates. `print(grid[y][x])` is the only way to be sure of a tile's identity.
 - **Subagent Desync**: Looping subagents (like `battle_handler`) may return control while the game is still in `battle` mode or during a black-out sequence. Always verify the `Context` in the game state.
