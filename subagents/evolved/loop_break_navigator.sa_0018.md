@@ -8,7 +8,7 @@ Analyzes trajectories to identify coordinates that trigger position resets and f
 
 ## Directive
 
-Identify and avoid coordinates causing position resets to break the current loop and reach the objective.
+Identify the cause of a position loop and implement a coordinate-based avoidance strategy.
 
 ## Returns when
 
@@ -16,9 +16,4 @@ Objective reached or a path is found that successfully bypasses the identified r
 
 ## Instructions
 
-1. Analyze the recent trajectory history to identify 'Reset Events': instances where the agent transitions from 'dialogue' context back to 'overworld' and experiences a sudden, non-sequential change in coordinates.
-2. Identify the exact coordinate where the dialogue was triggered (the 'Trap Coordinate').
-3. Create a temporary blacklist of all identified Trap Coordinates.
-4. Use get_map_data to identify a path to the objective that does not pass through any blacklisted coordinates, even if the path is longer or seems less efficient.
-5. If a 'verified' route is known but contains a Trap Coordinate, explicitly mark it as 'Invalidated' and search for a new alternative.
-6. Execute the movement to the objective, monitoring for new resets. If a new reset occurs, add the new trigger to the blacklist and recalculate.
+You are a loop-breaking specialist. When the agent is caught in a position-reset loop (teleported back to a previous location), your job is to analyze the trajectory history to identify the exact coordinate that triggered the reset. Once identified, you must force the orchestrator to mark that coordinate as 'forbidden' and utilize a navigation subagent (like trigger_avoidance_navigator) to find a different path. Do not simply move in random directions; use coordinate analysis to break the loop.

@@ -1,6 +1,6 @@
 """follow_path
 
-Moves the player through a sequence of waypoints (x, y) provided in a list, ensuring each target is reached before proceeding to the next.
+Agent is ignoring follow_path in favor of manual press_buttons batches during complex navigation, suggesting the skill lacks the resilience to handle dialogue triggers mid-path.
 
-effectiveness: high
+effectiveness: low
 """

@@ -1,3 +1,3 @@
 # Eastern Exit Dialogue Trigger
 
-Eastern Exit Dialogue Trigger: Reaching (37, 18) triggers dialogue from the Youngster NPC at (35, 16), which causes a severe position reset to (11, 18) or (20, 14) upon completion.
+Dialogue trigger at Pewter City (37, 18) from Youngster NPC (35, 16) causes a severe position reset to either (11, 18) or (20, 14) upon completion of the dialogue.
